@@ -1,17 +1,9 @@
-<!doctype html>
-<html><head><meta charset="utf-8"><link rel="stylesheet" href="brand.css">
-<style>
-  .row { display: flex; gap: 40px; margin-top: 44px; align-items: flex-start; }
-  .window { flex: 1; }
-  pre { font-size: 19px; }
-  .cap { font-size: 19px; margin-top: 18px; line-height: 1.5; }
-</style></head>
-<body><div class="canvas gallery">
-  <h1 class="title">From sensor to alarm log</h1>
-  <p class="sub muted">The Arduino decides when to alarm; a Python bridge turns each alarm into a Firestore record.</p>
-  <div class="row">
-    <div>
-      <div class="window"><div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="window-name">arduino/haven_sensor/haven_sensor.ino</span></div>
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="glass.css"><link rel="stylesheet" href="haven.css"><style>body{width:1600px;height:1000px;}
+pre{font-size:18px;padding:26px 28px;line-height:1.7}.col2{display:flex;gap:40px;width:1472px}.col2>div{flex:1;min-width:0}
+.cap{font-size:22px;margin-top:18px}
+</style></head><body><div class="page"><div class="hd"><h1>From sensor to alarm log</h1><p class="muted">The Arduino decides when to alarm; a Python bridge turns each alarm into a Firestore record.</p></div>
+<div class="stage"><div class="col2">
+<div><div class="glass term"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="t">arduino/haven_sensor/haven_sensor.ino</span></div>
 <pre>  distance = duration * <span class="n">0.034</span> / <span class="n">2</span>;
 
   lcd.<span class="f">setCursor</span>(<span class="n">0</span>, <span class="n">1</span>);
@@ -25,10 +17,8 @@
   } <span class="k">else</span> {
     <span class="f">noTone</span>(buzzerPin);
   }</pre></div>
-      <p class="cap muted">Outside the 40 to 55 cm window, it beeps and sends <span style="color:var(--accent)">"Hi"</span>.</p>
-    </div>
-    <div>
-      <div class="window"><div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="window-name">bridge/serial_to_firestore.py</span></div>
+<p class="cap muted">Outside the 40 to 55 cm window, it beeps and sends <span class="acc">"Hi"</span>.</p></div>
+<div><div class="glass term"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="t">bridge/serial_to_firestore.py</span></div>
 <pre><span class="k">try</span>:
     <span class="k">while</span> <span class="k">True</span>:
         <span class="k">if</span> ser.in_waiting &gt; <span class="n">0</span>:
@@ -39,7 +29,5 @@
     <span class="f">print</span>(<span class="s">"Serial connection interrupted"</span>)
 <span class="k">finally</span>:
     ser.<span class="f">close</span>()</pre></div>
-      <p class="cap muted">Each "Hi" becomes a timestamped document the app lists under Recent Alarms.</p>
-    </div>
-  </div>
-</div></body></html>
+<p class="cap muted">Each "Hi" becomes a timestamped document the app lists under Recent Alarms.</p></div>
+</div></div></div></body></html>

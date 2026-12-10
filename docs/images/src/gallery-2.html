@@ -1,39 +1,22 @@
-<!doctype html>
-<html><head><meta charset="utf-8"><link rel="stylesheet" href="brand.css">
-<style>
-  .stage { position: relative; flex: 1; margin-top: 72px; }
-  .node { position: absolute; width: 230px; height: 120px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-          box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: center; padding: 0 24px; }
-  .node b { font-size: 23px; font-weight: 700; }
-  .node span { font-size: 17px; color: var(--muted); margin-top: 6px; }
-  .node.store { border-color: rgba(56,189,248,.6); }
-  .node.app { width: 270px; height: 170px; border: 2px solid var(--accent); }
-  .lane { position: absolute; left: 0; font-size: 15px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
-  svg { position: absolute; inset: 0; overflow: visible; }
-  .lbl { position: absolute; font-size: 16px; color: var(--accent); font-weight: 600; text-align: center; width: 160px; }
-</style></head>
-<body><div class="canvas gallery">
-  <h1 class="title">How Haven fits together</h1>
-  <p class="sub muted">Three runtimes, C++ on the Arduino, Python on a laptop, JavaScript on the phone, joined by serial and Firebase.</p>
-  <div class="stage">
-    <div class="lane" style="top:40px">SENSOR PATH</div>
-    <div class="lane" style="top:330px">CAMERA PATH</div>
-    <!-- row 1: y 80..200, row 2: y 370..490 -->
-    <div class="node" style="left:0;top:80px"><b>HC-SR04</b><span>ultrasonic distance</span></div>
-    <div class="node" style="left:310px;top:80px"><b>Arduino UNO</b><span>LCD + buzzer</span></div>
-    <div class="node" style="left:620px;top:80px"><b>Python bridge</b><span>reads "Hi" over serial</span></div>
-    <div class="node store" style="left:930px;top:80px"><b>Firestore</b><span>alarm timestamps</span></div>
-    <div class="node" style="left:0;top:370px"><b>Webcam</b><span>live video</span></div>
-    <div class="node" style="left:310px;top:370px;width:540px"><b>YOLOv5 detect.py</b><span>object detection, uploads a sample of frames with detections</span></div>
-    <div class="node store" style="left:930px;top:370px"><b>Firebase Storage</b><span>captured frames</span></div>
-    <div class="node app" style="left:1202px;top:200px"><b>Haven app</b><span>React Native (Expo)<br>alarm list + camera feed</span></div>
-    <svg width="1472" height="700">
-      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#38BDF8"/></marker></defs>
-      <g stroke="#38BDF8" stroke-width="2.5" fill="none" marker-end="url(#a)">
-        <path d="M232,140 H306"/><path d="M542,140 H616"/><path d="M852,140 H926"/>
-        <path d="M232,430 H306"/><path d="M852,430 H926"/>
-        <path d="M1162,140 H1182 V250 H1198"/><path d="M1162,430 H1182 V320 H1198"/>
-      </g>
-    </svg>
-  </div>
-</div></body></html>
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="glass.css"><link rel="stylesheet" href="haven.css"><style>body{width:1600px;height:1000px;}
+.nd{position:absolute;width:230px;height:120px;padding:0 24px;border-radius:22px;display:flex;flex-direction:column;justify-content:center}
+.nd b{font-size:25px;font-weight:800}.nd span{font-size:18px;margin-top:6px;line-height:1.3}
+.nd.store{border-color:var(--a)}.nd.app{width:270px;height:170px;border:2px solid var(--a);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 30px 80px rgba(0,0,0,.45),0 0 40px rgba(var(--glow),.35)}
+.lane{position:absolute;left:0;font-size:17px;font-weight:700;letter-spacing:.14em}
+</style></head><body><div class="page"><div class="hd"><h1>How Haven fits together</h1><p class="muted">Three runtimes, C++ on the Arduino, Python on a laptop, JavaScript on the phone, joined by serial and Firebase.</p></div>
+<div class="stage"><div style="position:relative;width:1472px;height:440px">
+<div class="lane muted" style="top:0">SENSOR PATH</div><div class="lane muted" style="top:270px">CAMERA PATH</div>
+<div class="glass nd" style="left:0;top:40px"><b>HC-SR04</b><span class="muted">ultrasonic distance</span></div>
+<div class="glass nd" style="left:310px;top:40px"><b>Arduino UNO</b><span class="muted">LCD + buzzer</span></div>
+<div class="glass nd" style="left:620px;top:40px"><b>Python bridge</b><span class="muted">reads "Hi" over serial</span></div>
+<div class="glass nd store" style="left:930px;top:40px"><b>Firestore</b><span class="muted">alarm timestamps</span></div>
+<div class="glass nd" style="left:0;top:310px"><b>Webcam</b><span class="muted">live video</span></div>
+<div class="glass nd" style="left:310px;top:310px;width:540px"><b>YOLOv5 detect.py</b><span class="muted">object detection, uploads a sample of frames with detections</span></div>
+<div class="glass nd store" style="left:930px;top:310px"><b>Firebase Storage</b><span class="muted">captured frames</span></div>
+<div class="glass nd app" style="left:1202px;top:140px"><b>Haven app</b><span class="muted">React Native (Expo)<br>alarm list + camera feed</span></div>
+<svg width="1472" height="440" style="position:absolute;inset:0;overflow:visible"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7DE3FF"/></marker></defs>
+<g stroke="#7DE3FF" stroke-width="2.5" fill="none" marker-end="url(#a)">
+<path d="M232,100 H306"/><path d="M542,100 H616"/><path d="M852,100 H926"/>
+<path d="M232,370 H306"/><path d="M852,370 H926"/>
+<path d="M1162,100 H1182 V190 H1198"/><path d="M1162,370 H1182 V270 H1198"/></g></svg>
+</div></div></div></body></html>

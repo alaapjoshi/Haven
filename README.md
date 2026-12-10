@@ -24,12 +24,12 @@ Haven combines a distance alarm and a webcam so you can review both from one scr
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/gallery-1.png" alt="Haven mobile app home screen with alarm and camera feed buttons" /><br /><sub>The app's Home tab: recent alarms, camera feed, and the arm switch</sub></td>
-    <td width="50%"><img src="docs/images/gallery-2.png" alt="Architecture diagram: Arduino to Python bridge to Firestore, webcam to YOLOv5 to Storage, both read by the app" /><br /><sub>How the sensor, camera, Firebase, and app connect</sub></td>
+    <td width="50%"><img src="docs/images/gallery-1.png" alt="Haven app Home tab with Show Recent Alarms and Show Camera Feed buttons, a blurred embedded video, and a Disarmed switch, beside cards for Recent Alarms, Camera Feed, and Community" /><br /><sub>Screenshot of the app's web build: the Home tab with its alarm and camera buttons and the arm switch (embedded video blurred)</sub></td>
+    <td width="50%"><img src="docs/images/gallery-2.png" alt="Diagram of a sensor path from ultrasonic sensor to Arduino, Python bridge, and Firestore, and a camera path from webcam to YOLOv5 to Firebase Storage, both feeding the Haven app" /><br /><sub>The sensor path and the camera path, joined in the app through Firestore and Storage</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/gallery-3.png" alt="Arduino sketch that measures distance and sends an alarm over serial" /><br /><sub>The Arduino trips the alarm at 40 cm or below, or at 55 cm or above</sub></td>
-    <td width="50%"><img src="docs/images/gallery-4.png" alt="Python code that uploads YOLOv5 detection frames to Firebase Storage" /><br /><sub>YOLOv5 frames with detections are uploaded to Firebase Storage</sub></td>
+    <td width="50%"><img src="docs/images/gallery-3.png" alt="Code from haven_sensor.ino that beeps and prints Hi at 40 cm or below or 55 cm or above, and from serial_to_firestore.py that writes a Firestore record on Hi" /><br /><sub>The sketch sends "Hi" at 40 cm or below or 55 cm or above, and the bridge turns each one into a Firestore record</sub></td>
+    <td width="50%"><img src="docs/images/gallery-4.png" alt="Code from detect.py with a take_photo_and_upload function that uploads a detection frame to Firebase Storage" /><br /><sub>The modified detect.py uploads a sample of frames with detections to Firebase Storage</sub></td>
   </tr>
 </table>
 
