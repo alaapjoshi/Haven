@@ -6,7 +6,8 @@ firebase.json
 *-firebase-adminsdk-*.json
 service-account*.json
 .env
-.env*.local
+.env.*
+!.env.example
 
 # Node / Expo
 node_modules/

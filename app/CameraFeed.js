@@ -1,81 +1,56 @@
 import React, { useEffect, useState } from 'react';
-import { FlatList, Image, View, StyleSheet, ActivityIndicator, Text } from 'react-native';
+import { ActivityIndicator, FlatList, Image, StyleSheet, Text, View } from 'react-native';
 import { getDownloadURL, listAll, ref } from 'firebase/storage';
 import { storage } from './firebaseConfig';
+import { colors, panelStyles, radius, spacing } from './theme';
 
-const fetchImagesFromStorage = async () => {
-  const storageRef = ref(storage, '');
-  try {
-    const imageList = await listAll(storageRef);
-    const imageUrls = await Promise.all(
-      imageList.items.map(item => getDownloadURL(item))
-    );
-    return imageUrls;
-  } catch (error) {
-    console.error('Error fetching images:', error);
-    return [];
-  }
-};
-
-const ImageListScreen = () => {
+export default function CameraFeed() {
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchImages() {
-      const imageUrls = await fetchImagesFromStorage();
-      setImages(imageUrls);
-      setLoading(false);
+      const storageRef = ref(storage, '');
+      try {
+        const { items } = await listAll(storageRef);
+        setImages(await Promise.all(items.map((item) => getDownloadURL(item))));
+      } catch (error) {
+        console.error('Error fetching images:', error);
+      } finally {
+        setLoading(false);
+      }
     }
+
     fetchImages();
   }, []);
 
-  if (loading) {
+  if (loading || images.length === 0) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#0000ff" />
-      </View>
-    );
-  }
-
-  if (images.length === 0) {
-    return (
-      <View style={styles.container}>
-        <Text>No images found</Text>
+      <View style={panelStyles.centered}>
+        {loading ? (
+          <ActivityIndicator size="large" color={colors.accent} />
+        ) : (
+          <Text style={panelStyles.mutedText}>No images found</Text>
+        )}
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <FlatList
-        data={images}
-        renderItem={({ item }) => (
-          <Image style={styles.image} source={{ uri: item }} />
-        )}
-        keyExtractor={(item, index) => index.toString()}
-      />
-    </View>
+    <FlatList
+      style={panelStyles.content}
+      data={images}
+      keyExtractor={(url) => url}
+      renderItem={({ item }) => <Image style={styles.image} source={{ uri: item }} />}
+    />
   );
-};
+}
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#F5FCFF',
-  },
   image: {
-    width: 400,
-    height: 400,
-    marginVertical: 10,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    width: '100%',
+    aspectRatio: 1,
+    borderRadius: radius,
+    marginBottom: spacing.small,
   },
 });
-
-export default ImageListScreen;

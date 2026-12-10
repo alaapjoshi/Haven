@@ -1,58 +1,57 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, FlatList, ActivityIndicator } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebaseConfig';
+import { colors, panelStyles, spacing } from './theme';
 
-const FirestoreDataScreen = () => {
+export default function AlarmList() {
   const [loading, setLoading] = useState(true);
-  const [data, setData] = useState([]);
+  const [alarms, setAlarms] = useState([]);
 
   useEffect(() => {
-    const fetchData = async () => {
+    async function fetchAlarms() {
       try {
-        const querySnapshot = await getDocs(collection(db, 'COLLECTION_TO_ADD_TO'));
-        const fetchedData = [];
-        querySnapshot.forEach((doc) => {
-          const datetime = doc.data().datetime; 
-          fetchedData.push({ id: doc.id, datetime }); 
-        });
-        setData(fetchedData);
+        const snapshot = await getDocs(collection(db, 'COLLECTION_TO_ADD_TO'));
+        setAlarms(snapshot.docs.map((doc) => ({ id: doc.id, datetime: doc.data().datetime })));
       } catch (error) {
-        console.error('Error fetching data: ', error);
+        console.error('Error fetching alarms:', error);
       } finally {
         setLoading(false);
       }
-    };
+    }
 
-    fetchData();
+    fetchAlarms();
   }, []);
 
-  if (loading) {
+  if (loading || alarms.length === 0) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#0000ff" />
+      <View style={panelStyles.centered}>
+        {loading ? (
+          <ActivityIndicator size="large" color={colors.accent} />
+        ) : (
+          <Text style={panelStyles.mutedText}>No data available</Text>
+        )}
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      {data.length === 0 ? (
-        <Text>No data available</Text>
-      ) : (
-        <FlatList
-          data={data}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <View style={{ padding: 10 }}>
-              <Text>{`ID: ${item.id}`}</Text>
-              <Text>{`Datetime: ${item.datetime}`}</Text>
-            </View>
-          )}
-        />
+    <FlatList
+      style={panelStyles.content}
+      data={alarms}
+      keyExtractor={(alarm) => alarm.id}
+      renderItem={({ item }) => (
+        <View style={styles.alarm}>
+          <Text style={panelStyles.text}>{`ID: ${item.id}`}</Text>
+          <Text style={panelStyles.mutedText}>{`Datetime: ${item.datetime}`}</Text>
+        </View>
       )}
-    </View>
+    />
   );
-};
+}
 
-export default FirestoreDataScreen;
+const styles = StyleSheet.create({
+  alarm: {
+    padding: spacing.small,
+  },
+});

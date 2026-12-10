@@ -32,31 +32,16 @@ Usage - formats:
 
 import argparse
 import csv
-import time
 import os
 import platform
-import sys
 import random
+import sys
 from pathlib import Path
+
 import cv2
 import firebase_admin
-from firebase_admin import credentials, storage
-cred = credentials.Certificate(os.environ["FIREBASE_CREDENTIALS"])  # service-account key, kept outside the repo
-firebase_admin.initialize_app(cred, {"storageBucket": "haven-32f28.appspot.com"})
-
-
-def take_photo_and_upload(image_name, image):
-    # Save the image locally
-    cv2.imwrite(image_name, image)
-
-    # Upload image to Firebase Storage
-    bucket = storage.bucket()
-    blob = bucket.blob(image_name)
-    blob.upload_from_filename(image_name)
-
-    # Print the URL of the uploaded image
-    print("File uploaded to:", blob.public_url)
 import torch
+from firebase_admin import credentials, storage
 
 FILE = Path(__file__).resolve()
 ROOT = FILE.parents[0]  # YOLOv5 root directory
@@ -76,7 +61,6 @@ from utils.general import (
     check_imshow,
     check_requirements,
     colorstr,
-    cv2,
     increment_path,
     non_max_suppression,
     print_args,
@@ -85,6 +69,41 @@ from utils.general import (
     xyxy2xywh,
 )
 from utils.torch_utils import select_device, smart_inference_mode
+
+
+credential = credentials.Certificate(os.environ['FIREBASE_CREDENTIALS'])
+firebase_app = firebase_admin.initialize_app(
+    credential, {'storageBucket': os.environ['FIREBASE_STORAGE_BUCKET']}
+)
+
+
+def take_photo_and_upload(image_name, image):
+    cv2.imwrite(image_name, image)
+    blob = storage.bucket(app=firebase_app).blob(image_name)
+    blob.upload_from_filename(image_name)
+    print('File uploaded to:', blob.public_url)
+
+
+def write_detection_csv(csv_path, image_name, label, confidence):
+    needs_header = not csv_path.exists() or csv_path.stat().st_size == 0
+    with csv_path.open('a', newline='') as csv_file:
+        writer = csv.writer(csv_file)
+        if needs_header:
+            writer.writerow(('Image Name', 'Prediction', 'Confidence'))
+        writer.writerow((image_name, label, confidence))
+
+
+def open_video_writer(save_path, capture, image):
+    if capture:
+        fps = capture.get(cv2.CAP_PROP_FPS)
+        width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+        height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    else:
+        fps = 30
+        height, width = image.shape[:2]
+
+    output_path = str(Path(save_path).with_suffix('.mp4'))
+    return cv2.VideoWriter(output_path, cv2.VideoWriter_fourcc(*'mp4v'), fps, (width, height))
 
 
 @smart_inference_mode()
@@ -118,7 +137,6 @@ def run(
     dnn=False,  # use OpenCV DNN for ONNX inference
     vid_stride=1,  # video frame-rate stride
 ):
-    global pred  # declare pred as global so it can be accessed outside this function
     source = str(source)
     save_img = not nosave and not source.endswith(".txt")  # save inference images
     is_file = Path(source).suffix[1:] in (IMG_FORMATS + VID_FORMATS)
@@ -180,7 +198,6 @@ def run(
         with dt[2]:
             pred = non_max_suppression(pred, conf_thres, iou_thres, classes, agnostic_nms, max_det=max_det)
 
-        # Second-stage classifier (optional
         # Process predictions
         for i, det in enumerate(pred):  # per image
             seen += 1
@@ -209,12 +226,10 @@ def run(
             # Write results
             for *xyxy, conf, cls in reversed(det):
                 c = int(cls)  # integer class
-                label = names[c] if hide_conf else f"{names[c]}"
-                confidence = float(conf)
-                confidence_str = f"{confidence:.2f}"
-
                 if save_csv:
-                    write_to_csv(p.name, label, confidence_str)
+                    write_detection_csv(
+                        save_dir / 'predictions.csv', p.name, names[c], f'{float(conf):.2f}'
+                    )
 
                 if save_txt:  # Write to file
                     xywh = (xyxy2xywh(torch.tensor(xyxy).view(1, 4)) / gn).view(-1).tolist()  # normalized xywh
@@ -223,7 +238,6 @@ def run(
                         f.write(("%g " * len(line)).rstrip() % line + "\n")
 
                 if save_img or save_crop or view_img:  # Add bbox to image
-                    c = int(cls)  # integer class
                     label = None if hide_labels else (names[c] if hide_conf else f"{names[c]} {conf:.2f}")
                     annotator.box_label(xyxy, label, color=colors(c, True))
                 if save_crop:
@@ -248,25 +262,14 @@ def run(
                     vid_path[i] = save_path
                     if isinstance(vid_writer[i], cv2.VideoWriter):
                         vid_writer[i].release()  # release previous video writer
-                    if vid_cap:  # video
-                        fps = vid_cap.get(cv2.CAP_PROP_FPS)
-                        w = int(vid_cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-                        h = int(vid_cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-                    else:  # stream
-                        fps, w, h = 30, im0.shape[1], im0.shape[0]
-                    save_path = str(Path(save_path).with_suffix(".mp4"))  # force *.mp4 suffix on results videos
-                    vid_writer[i] = cv2.VideoWriter(save_path, cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
+                    vid_writer[i] = open_video_writer(save_path, vid_cap, im0)
                 vid_writer[i].write(im0)
 
         # Print time (inference-only)
         LOGGER.info(f"{s}{'' if len(det) else '(no detections), '}{dt[1].dt * 1E3:.1f}ms")
         # If detections are found, take a photo and upload it to Firebase Storage
-        list1 = [1, 2, 3, 4, 5, 6,7,8,9,10]
-        if len(det):
-            if (random.choice(list1) >=5):
-                take_photo_and_upload("detected_image"+ str(random.random()) + ".jpg", im0)
-
-
+        if len(det) and random.randint(1, 10) >= 5:
+            take_photo_and_upload(f'detected_image{random.random()}.jpg', im0)
 
     # Print results
     t = tuple(x.t / seen * 1e3 for x in dt)  # speeds per image
