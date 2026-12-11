@@ -1,0 +1,13 @@
+{
+  "title": "Haven",
+  "eyebrow": "MontyHacks VII",
+  "tagline": "Review distance alarms and webcam snapshots in a DIY home security app.",
+  "chips": ["Arduino", "React Native", "Firebase", "YOLOv5"],
+  "accent": "#6A00FF",
+  "stats": [
+    ["1st", "Overall at MontyHacks VII"],
+    ["2", "Distance alarm thresholds"],
+    ["60%", "Sampling chance after a detection"]
+  ],
+  "shot": "/Users/alaapjoshi/Developer/readme-redo/Haven/docs/images/src/assets/app-home.png"
+}
